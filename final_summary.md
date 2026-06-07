@@ -45,7 +45,7 @@ System:   Requires: SGLang batch scoring API (prefill without decode)
           Orthogonal to: ROLL Flash, Seer, SortedRL, Prefix Reuse
 ```
 
-## 文件索引 (C:\Users\ShanruoXu\Desktop\code\agentic-rl-rollout-acceleration\)
+## 文件索引
 
 | 文件 | 内容 |
 |------|------|

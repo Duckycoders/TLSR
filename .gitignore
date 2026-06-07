@@ -43,3 +43,13 @@ node_modules/
 *.synctex.gz
 *.fdb_latexmk
 *.fls
+
+# Private strategy docs (not for public repo)
+publication_strategy.md
+outreach_templates.md
+self_audit.md
+minimal_experiment_design.md
+arxiv_preprint_plan.md
+completeness_check.md
+final_completeness_v2.md
+conclusions.md
