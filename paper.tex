@@ -263,10 +263,10 @@ When all turns are rejected ($\alpha = 0$), TLSR adds only verification overhead
 \section{Related Work}
 
 \paragraph{Data Reuse in LLM RL.}
-Experience Replay~\cite{arnal2026} maintains persistent buffers for 40\% compute savings but without on-policy guarantees. Buffer Matters~\cite{wan2026} shows curated historical data outperforms fresh homogeneous samples. POPO~\cite{mao2026} replaces zero-variance groups with historical data. TLSR formalizes these insights with exact verification of on-policy-ness, combining replay efficiency with on-policy quality.
+Experience Replay~\cite{arnal2026} maintains persistent buffers for 40\% compute savings but without on-policy guarantees. Buffer Matters~\cite{wan2026} shows curated historical data outperforms fresh homogeneous samples. POPO~\cite{mao2026} replaces zero-variance groups with historical data. Cross-Epoch Adaptive~\cite{crossepoch} allocates rollout budget per-prompt based on learning value. TLSR formalizes these insights with exact turn-level verification of on-policy-ness, combining replay efficiency with on-policy quality.
 
 \paragraph{Rollout Acceleration Systems.}
-SPEC-RL~\cite{specrl} achieves 2.88$\times$ via token-level speculative decoding for single-turn RL. ROLL Flash~\cite{rollflash} uses async scheduling + tail batching (2.72$\times$). Seer~\cite{seer} exploits online context learning (2.04$\times$). SortedRL~\cite{sortedrl} applies length-aware scheduling. Libra~\cite{libra} uses causality-driven scheduling (3.0$\times$). None operate at turn granularity or exploit environment determinism.
+SPEC-RL~\cite{specrl} achieves 2.88$\times$ via token-level speculative decoding for single-turn RL. DARTS~\cite{darts} uses distribution-aware shaping (1.77$\times$). ROLL Flash~\cite{rollflash} uses async scheduling + tail batching (2.72$\times$). Seer~\cite{seer} exploits online context learning (2.04$\times$). SortedRL~\cite{sortedrl} applies length-aware scheduling. Libra~\cite{libra} uses causality-driven scheduling (3.0$\times$). None operate at turn granularity or exploit environment determinism.
 
 \paragraph{Weight Synchronization.}
 SparseRL-Sync~\cite{sparserl} observes $<$1\% weight change per RL step, enabling 100$\times$ communication reduction. This same observation is TLSR's foundational motivation: sparse updates imply stable trajectories.
@@ -274,8 +274,8 @@ SparseRL-Sync~\cite{sparserl} observes $<$1\% weight change per RL step, enablin
 \paragraph{Diversity Preservation.}
 DyJR~\cite{dyjr} adds JS divergence penalties. Advantage Collapse~\cite{advcolapse} diagnoses the failure mode of zero-variance groups. TLSR provides implicit diversity preservation without explicit entropy regularization.
 
-\paragraph{Turn-Level Credit Assignment.}
-SO-PPO~\cite{soppo} uses the geometric-mean IS ratio per turn for off-policy correction---the same mathematical quantity TLSR uses for acceptance testing. StepPO~\cite{steppo} formulates step-level MDPs. TLSR is complementary: it accelerates data collection while these methods improve gradient estimation.
+\paragraph{Turn-Level Methods.}
+SO-PPO~\cite{soppo} uses the geometric-mean IS ratio per turn for off-policy correction---the same mathematical quantity TLSR uses for acceptance testing. StepPO~\cite{steppo} and Turn-PPO~\cite{turnppo} formulate turn-level MDPs for credit assignment. TSR~\cite{tsr} applies tree search at turn boundaries for better exploration. TLSR is complementary: it accelerates data collection while these methods improve gradient estimation or exploration quality.
 
 \section{Discussion}
 
