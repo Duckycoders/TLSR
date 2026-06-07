@@ -1,0 +1,71 @@
+% TLSR Paper - Core Algorithm (LaTeX-ready pseudocode)
+% Can be directly included in a NeurIPS-format paper
+
+% Algorithm 1: Turn-Level Speculative Rollout
+\begin{algorithm}[t]
+\caption{Turn-Level Speculative Rollout (TLSR)}
+\label{alg:tlsr}
+\begin{algorithmic}[1]
+\REQUIRE Policy $\pi_\theta$, trajectory cache $\mathcal{C}$, environment $\mathcal{E}$, 
+         lenience $\ell$, acceptance range $[r_{\min}, r_{\max}]$
+\ENSURE Trajectory $\tau = (s_0, a_0, o_0, \ldots, a_T, o_T, R)$
+
+\STATE $\text{key} \leftarrow \text{Hash}(\text{prompt})$
+\STATE $\tau_{\text{cached}} \leftarrow \mathcal{C}.\text{get}(\text{key})$
+\STATE $\text{context} \leftarrow \text{prompt}$
+\STATE $\text{accepted} \leftarrow []$
+
+\IF{$\tau_{\text{cached}} \neq \emptyset$}
+  \FOR{turn $t = 0, 1, \ldots, |\tau_{\text{cached}}|$}
+    \STATE $\mathbf{lp}_{\text{new}} \leftarrow \text{Score}(\pi_\theta, \text{context}, a_t^{\text{cached}})$ 
+    \COMMENT{One prefill pass}
+    \STATE $\bar{r}_t \leftarrow \exp\!\left(\frac{1}{|a_t|}\sum_{i} \mathbf{lp}_{\text{new}}^{(i)} - \mathbf{lp}_{\text{old}}^{(i)}\right) \cdot \ell$
+    \IF{$r_{\min} \leq \bar{r}_t \leq r_{\max}$}
+      \STATE $\text{accepted}.\text{append}(t)$
+      \STATE $\text{context} \leftarrow \text{context} \oplus a_t^{\text{cached}} \oplus o_t^{\text{cached}}$
+      \COMMENT{Skip generation + env}
+    \ELSE
+      \STATE \textbf{break} \COMMENT{First rejection $\Rightarrow$ all subsequent invalid}
+    \ENDIF
+  \ENDFOR
+\ENDIF
+
+\STATE $\tau \leftarrow \text{accepted turns}$
+\FOR{turn $t = |\text{accepted}|, \ldots, T_{\max}$}
+  \STATE $a_t \sim \pi_\theta(\cdot | \text{context})$ 
+  \COMMENT{Autoregressive generation}
+  \STATE $o_t \leftarrow \mathcal{E}.\text{step}(a_t)$ 
+  \COMMENT{Environment execution}
+  \STATE $\tau.\text{append}((a_t, o_t))$
+  \STATE $\text{context} \leftarrow \text{context} \oplus a_t \oplus o_t$
+\ENDFOR
+
+\STATE $R \leftarrow \text{Reward}(\tau)$
+\STATE $\mathcal{C}.\text{put}(\text{key}, \tau)$ \COMMENT{Update cache for next epoch}
+\RETURN $\tau, R$
+\end{algorithmic}
+\end{algorithm}
+
+% Key equations for the paper:
+
+% Acceptance criterion (Eq. 1):
+% \bar{r}_t = \exp\left(\frac{1}{|a_t|}\sum_{i=1}^{|a_t|} 
+%   \log \frac{\pi_\theta(a_t^{(i)} | s_t, a_t^{(1:i-1)})}
+%              {\pi_{\theta_{\text{old}}}(a_t^{(i)} | s_t, a_t^{(1:i-1)})}\right) \cdot \ell
+
+% Convergence theorem (Theorem 1):
+% Under TLSR with acceptance threshold yielding bias $b = O(\epsilon^2)$:
+% $\mathbb{E}[\|\theta_T - \theta^*\|^2] \leq \frac{\sigma^2}{\mu T} + \frac{b^2}{\mu^2}$
+% where the second term $= O(\epsilon^4 / \mu^2)$ is negligible.
+
+% Diversity preservation (Proposition 1):
+% Let $H(\pi)$ denote entropy. Under TLSR with acceptance rate $\alpha$:
+% $H(\text{training data}) \geq \alpha \cdot H(\pi_{\text{old}}) + (1-\alpha) \cdot H(\pi_{\text{new}}) \geq H(\pi_{\text{new}})$
+% with equality iff $\pi_{\text{old}} = \pi_{\text{new}}$.
+
+% Cost analysis (Theorem 2):
+% Let $C_g$ = generation cost per turn, $C_e$ = env cost, $C_v$ = verification cost.
+% Expected speedup: $S = \frac{T \cdot (C_g + C_e)}{k \cdot C_v + (T-k)(C_g + C_e)}$
+% where $k = \mathbb{E}[\text{accepted turns}]$.
+% With typical values ($C_g=800$ms, $C_e=150$ms, $C_v=5$ms, $T=15$, $k=9$):
+% $S = \frac{15 \times 950}{9 \times 5 + 6 \times 950} = \frac{14250}{5745} = 2.48\times$

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tlsr"
+version = "0.1.0"
+description = "Turn-Level Speculative Rollout: Accelerate multi-turn agentic RL training"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.9"
+authors = [{name = "TLSR Contributors"}]
+keywords = ["reinforcement-learning", "LLM", "agents", "speculative", "rollout", "acceleration"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+transformers = ["torch>=2.0", "transformers>=4.40"]
+sglang = ["requests"]
+dev = ["pytest", "numpy"]
+
+[project.urls]
+Homepage = "https://github.com/TODO/tlsr"
+Documentation = "https://github.com/TODO/tlsr/blob/main/README.md"
+
+[tool.setuptools.packages.find]
+include = ["tlsr*"]
