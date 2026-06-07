@@ -188,6 +188,9 @@ def generate_trajectory(model, tokenizer, env, initial_obs, problem_idx, max_tur
         
         generated_ids = outputs.sequences[0][len(context_ids):].tolist()
         
+        if not generated_ids:
+            break
+        
         # Compute per-token log-probs for generated tokens
         full_input = torch.tensor([context_ids + generated_ids], device=model.device)
         with torch.no_grad():
