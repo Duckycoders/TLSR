@@ -26,8 +26,8 @@ sglang = ["requests"]
 dev = ["pytest", "numpy"]
 
 [project.urls]
-Homepage = "https://github.com/TODO/tlsr"
-Documentation = "https://github.com/TODO/tlsr/blob/main/README.md"
+Homepage = "https://github.com/tlsr-project/tlsr"
+Documentation = "https://github.com/tlsr-project/tlsr/blob/main/README.md"
 
 [tool.setuptools.packages.find]
 include = ["tlsr*"]
