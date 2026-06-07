@@ -1,0 +1,44 @@
+% Figure 1: TLSR Architecture - Timeline comparison
+% Include in paper.tex with \input{figures/tlsr_timeline.tex}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    scale=0.85, transform shape,
+    genbox/.style={draw, fill=red!20, minimum width=1.2cm, minimum height=0.5cm, font=\tiny},
+    envbox/.style={draw, fill=blue!20, minimum width=0.6cm, minimum height=0.5cm, font=\tiny},
+    verbox/.style={draw, fill=green!20, minimum width=0.2cm, minimum height=0.5cm, font=\tiny},
+    skipbox/.style={draw, fill=gray!10, dashed, minimum width=1.2cm, minimum height=0.5cm, font=\tiny},
+    skipenv/.style={draw, fill=gray!10, dashed, minimum width=0.6cm, minimum height=0.5cm, font=\tiny},
+]
+
+% Standard rollout (top)
+\node[anchor=west, font=\small\bfseries] at (-1, 2.5) {Standard:};
+\foreach \i in {0,...,4} {
+    \node[genbox] at (\i*2.2, 2) {Gen};
+    \node[envbox] at (\i*2.2+1.0, 2) {Env};
+}
+\draw[<->] (-.6, 1.4) -- (10.2, 1.4) node[midway, below, font=\tiny] {$T \times (C_g + C_e) = 15 \times 950\text{ms} = 14.25\text{s}$};
+
+% TLSR rollout (bottom)
+\node[anchor=west, font=\small\bfseries] at (-1, 0.3) {TLSR:};
+% Verified turns (first 3)
+\foreach \i in {0,...,2} {
+    \node[verbox] at (\i*0.5, -0.2) {};
+    \node[skipbox] at (\i*0.5+0.3, -0.2) {};
+}
+\node[font=\tiny, green!50!black] at (0.75, -0.8) {Verify+Skip};
+% Fresh turns (last 2)
+\node[genbox] at (2.5, -0.2) {Gen};
+\node[envbox] at (3.5, -0.2) {Env};
+\node[genbox] at (4.7, -0.2) {Gen};
+\node[envbox] at (5.7, -0.2) {Env};
+\draw[<->] (-.6, -1.0) -- (6.3, -1.0) node[midway, below, font=\tiny] {$k \cdot C_v + (T{-}k)(C_g{+}C_e)$};
+
+% Speedup annotation
+\draw[->, thick, red!60!black] (10.5, 2) -- (6.5, -0.2) node[midway, right, font=\small] {$S = \frac{1}{1-\alpha}$};
+
+\end{tikzpicture}
+\caption{TLSR timeline comparison. Top: standard rollout regenerates all turns. Bottom: TLSR verifies cached turns (green, $\sim$5ms each) and only regenerates from the first rejection point. Accepted turns skip both generation and environment execution.}
+\label{fig:timeline}
+\end{figure}

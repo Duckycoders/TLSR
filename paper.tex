@@ -4,6 +4,7 @@
 \usepackage{algorithm,algorithmic}
 \usepackage{booktabs,multirow}
 \usepackage{hyperref}
+\usepackage{tikz}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
@@ -40,6 +41,8 @@ Based on these observations, we propose \textbf{Turn-Level Speculative Rollout (
 \item \textbf{Anti-collapse property}: Verified historical data preserves diversity and mitigates advantage collapse (\S\ref{sec:diversity}).
 \item \textbf{Practical system}: $\sim$130 lines integration with existing frameworks, zero architectural changes (\S\ref{sec:impl}).
 \end{enumerate}
+
+\input{figures/tlsr_timeline}
 
 \section{Background}
 
