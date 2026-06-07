@@ -283,6 +283,8 @@ SO-PPO~\cite{soppo} uses the geometric-mean IS ratio per turn for off-policy cor
 
 \paragraph{Synergies.} TLSR is orthogonal to all existing acceleration methods. Combined with POPO (prompt filtering) it yields 5--7$\times$; with async pipeline scheduling (ROLL Flash) approximately 4--5$\times$. The combination with LoRA is particularly favorable: LoRA's low-rank updates change fewer parameters per step, directly increasing $\alpha$.
 
+\paragraph{Scaling.} TLSR benefits increase with model size: larger models generate more slowly (3000ms/turn for 70B vs 800ms for 7B) while verification cost scales sub-linearly (20ms for 70B). Combined with larger models' faster policy stabilization, we estimate 60--85\% acceptance rates for 70B models, yielding \$67K savings per 100-epoch training run at current H100 pricing.
+
 \paragraph{Multi-Agent Extension.} In multi-agent settings, TLSR can cache trajectories per agent independently. If agent $A$'s policy is unchanged (only agent $B$ was updated), all of $A$'s turns pass verification trivially.
 
 \section{Conclusion}
