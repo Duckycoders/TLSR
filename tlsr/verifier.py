@@ -61,4 +61,5 @@ class TurnVerifier:
         if n == 0:
             return 1.0
         s = sum(new[i] - old[i] for i in range(n))
-        return math.exp(s / n) * self.config.lenience
+        mean_log_ratio = max(-20.0, min(20.0, s / n))
+        return math.exp(mean_log_ratio) * self.config.lenience
