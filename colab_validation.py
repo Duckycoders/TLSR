@@ -239,58 +239,83 @@ def generate_trajectory(model, tokenizer, env, initial_obs, problem_idx, max_tur
 
 
 def train_grpo_step(model, tokenizer, trajectories, config):
-    """Simplified GRPO training step."""
+    """Simplified GRPO training step with actual gradient updates."""
     import torch
     from torch.optim import AdamW
+    from collections import defaultdict
     
     optimizer = AdamW(model.parameters(), lr=config["learning_rate"])
     
-    # Group by prompt
-    from collections import defaultdict
     groups = defaultdict(list)
     for t in trajectories:
         groups[t["prompt_idx"]].append(t)
     
-    total_loss = 0
-    n_batches = 0
+    total_loss = 0.0
+    n_updates = 0
     
     for prompt_idx, group_trajs in groups.items():
         rewards = [t["reward"] for t in group_trajs]
         if len(set(rewards)) <= 1:
-            continue  # Skip zero-variance groups (advantage collapse!)
+            continue
         
         mean_r = sum(rewards) / len(rewards)
         std_r = (sum((r - mean_r)**2 for r in rewards) / len(rewards)) ** 0.5
         if std_r < 1e-6:
             continue
         
-        # Compute advantages
         advantages = [(r - mean_r) / std_r for r in rewards]
         
-        # Compute loss for each trajectory in group
         for traj, adv in zip(group_trajs, advantages):
             if abs(adv) < 0.01:
                 continue
             
-            # Sum log-probs for this trajectory
-            all_logps = []
-            for turn in traj["turns"]:
-                all_logps.extend(turn["action_log_probs"])
+            all_action_ids = []
+            all_context_lens = []
+            context = tokenizer.encode(
+                f"System: You are a calculator assistant.\n",
+                add_special_tokens=False
+            )
             
-            if not all_logps:
+            for turn in traj["turns"]:
+                all_context_lens.append(len(context))
+                all_action_ids.append(turn["action_token_ids"])
+                context = context + turn["action_token_ids"] + turn["env_response_ids"]
+            
+            if not all_action_ids:
                 continue
             
-            # Simplified policy gradient (no IS ratio for on-policy)
-            mean_logp = sum(all_logps) / len(all_logps)
-            loss = -adv * mean_logp  # Maximize advantage * log-prob
+            full_ids = []
+            for t_ctx_len, t_act_ids in zip(all_context_lens, all_action_ids):
+                full_ids = context[:t_ctx_len] + t_act_ids
+                break  # Use first turn for simplicity in this demo
             
-            # Backward (simplified - in practice use proper batching)
-            # This is a conceptual placeholder
-            total_loss += loss
-            n_batches += 1
+            if len(full_ids) < 2:
+                continue
+            
+            input_tensor = torch.tensor([full_ids], device=model.device)
+            logits = model(input_tensor).logits[0]
+            
+            ctx_len = all_context_lens[0]
+            act_ids = all_action_ids[0]
+            gen_logits = logits[ctx_len - 1:ctx_len - 1 + len(act_ids)]
+            log_probs = torch.log_softmax(gen_logits.float(), dim=-1)
+            
+            selected_lps = torch.stack([
+                log_probs[i, act_ids[i]] for i in range(len(act_ids))
+            ])
+            
+            loss = -adv * selected_lps.mean()
+            
+            optimizer.zero_grad()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            optimizer.step()
+            
+            total_loss += loss.item()
+            n_updates += 1
     
-    if n_batches > 0:
-        print(f"  Training: {n_batches} effective batches, avg loss proxy: {total_loss/n_batches:.4f}")
+    if n_updates > 0:
+        print(f"  Training: {n_updates} gradient updates, avg loss: {total_loss/n_updates:.4f}")
 
 
 # ============================================================

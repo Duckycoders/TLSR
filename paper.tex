@@ -277,6 +277,14 @@ DyJR~\cite{dyjr} adds JS divergence penalties. Advantage Collapse~\cite{advcolap
 \paragraph{Turn-Level Credit Assignment.}
 SO-PPO~\cite{soppo} uses the geometric-mean IS ratio per turn for off-policy correction---the same mathematical quantity TLSR uses for acceptance testing. StepPO~\cite{steppo} formulates step-level MDPs. TLSR is complementary: it accelerates data collection while these methods improve gradient estimation.
 
+\section{Discussion}
+
+\paragraph{Limitations.} Our experiments are simulation-based; end-to-end GPU training results are planned as immediate future work. The acceptance rate predictions rely on parameter calibration from SPEC-RL and SparseRL-Sync, which may differ across training setups. MoE model behavior under TLSR has not been empirically tested.
+
+\paragraph{Synergies.} TLSR is orthogonal to all existing acceleration methods. Combined with POPO (prompt filtering) it yields 5--7$\times$; with async pipeline scheduling (ROLL Flash) approximately 4--5$\times$. The combination with LoRA is particularly favorable: LoRA's low-rank updates change fewer parameters per step, directly increasing $\alpha$.
+
+\paragraph{Multi-Agent Extension.} In multi-agent settings, TLSR can cache trajectories per agent independently. If agent $A$'s policy is unchanged (only agent $B$ was updated), all of $A$'s turns pass verification trivially.
+
 \section{Conclusion}
 
 TLSR provides a simple, theoretically grounded technique for accelerating multi-turn agentic RL with zero worst-case risk (5ms overhead if all rejected). Its unique combination of verified reuse, environment determinism exploitation, and implicit diversity preservation makes it complementary to all existing acceleration methods. The clean speedup formula $S=1/(1-\alpha)$ makes its value easy to predict and communicate.
