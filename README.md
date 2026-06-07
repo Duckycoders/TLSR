@@ -20,6 +20,39 @@
 - **提 PR**: `verl_rfc_draft.md` — 可直接发到 VeRL GitHub 的 RFC
 - **理论**: `convergence_theory.js` — 收敛证明 + diversity 分析
 
+## Installation
+
+```bash
+pip install -e .          # Install tlsr package locally
+pip install -e .[dev]     # With test dependencies
+```
+
+## Usage
+
+```python
+from tlsr import TLSREngine, TLSRConfig
+
+engine = TLSREngine(TLSRConfig(lenience=1.2))
+
+for epoch in range(20):
+    for prompt in prompts:
+        result = engine.rollout(
+            prompt_ids=prompt,
+            score_fn=sglang.compute_log_prob,
+            generate_fn=sglang.generate,
+            env_fn=env.step,
+            epoch=epoch,
+        )
+    print(engine.stats)  # Shows accept rate + speedup
+```
+
+Run simulations (no GPU needed):
+```bash
+node simulation.js           # Monte Carlo acceptance simulation
+node convergence_theory.js   # Convergence + diversity analysis
+node paper_figures_data.js   # Generate paper figure data
+```
+
 ---
 
 ## 关键数字
