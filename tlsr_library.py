@@ -119,7 +119,10 @@ class TLSRStats:
         total_saved = self.total_gen_time_saved_ms + self.total_env_time_saved_ms
         if total_saved == 0:
             return 1.0
-        return (total_saved + self.total_verify_time_ms + total_saved) / (total_saved + self.total_verify_time_ms)
+        non_cached_time = total_saved  # proxy: assume equal time would have been spent
+        original = non_cached_time + total_saved
+        actual = non_cached_time + self.total_verify_time_ms
+        return original / max(actual, 1.0)
 
     def summary(self) -> str:
         return (
